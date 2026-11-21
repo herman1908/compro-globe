@@ -4,13 +4,55 @@ import { useEffect, useState } from 'react'
 import { MatrixSphere } from '@/components/matrix-sphere'
 import { Home, Layers, Cpu, Briefcase, MessageCircle } from 'lucide-react'
 
-const navItems = ['Beranda', 'Layanan', 'Proses', 'Portfolio', 'Developers', 'Kontak']
+const navItems = ['Beranda', 'Layanan', 'Proses', 'Portfolio', 'Developers', 'Testimoni', 'Kontak']
 const heroWords = ['bisnis.', 'startup.', 'enterprise.', 'masa depan.', 'operasional.']
+const testimonials = [
+ 
+  {
+    quote: "Produk jadi lebih mudah ditracing dan dashboardnya sangat informatif, mengurangi Reject dan bottle-neck.",
+    author: "Nadia Sari",
+    role: "Head of QC/QA, Plastic Manufactur",
+    initial: "NS"
+  },
+  {
+    quote: "Transaksi jadi jauh lebih cepat, stok berkurang otomatis. Kasir manual sudah kami tinggalkan.",
+    author: "Rizky Pratama",
+    role: "Owner, Rizky Mart",
+    initial: "R"
+  },
+  {
+    quote: "Website kami tampil profesional, orderan lewat WhatsApp naik. Komunikasinya cepat, hasilnya memuaskan.",
+    author: "Bagus Setiawan",
+    role: "Owner UMKM, Bright Street Collection",
+    initial: "B"
+  },
+
+  //  {
+  //   quote: "RoboKomputer transformed our deployment pipeline. What used to take hours now happens in seconds.",
+  //   author: "Sarah Chen",
+  //   role: "CTO, Mercure Labs",
+  //   initial: "S"
+  // },
+  // {
+  //   quote: "The automated workflows and instant deployment capabilities saved our engineering team countless hours of configuration headaches.",
+  //   author: "Marcus Vance",
+  //   role: "VP of Engineering, TMM Board Co.",
+  //   initial: "M"
+  // }
+]
 
 export default function Page() {
   const [activeDevTab, setActiveDevTab] = useState(0)
+  const [activeTestimonial, setActiveTestimonial] = useState(0)
   const [isScrolled, setIsScrolled] = useState(false)
   const [currentWordIdx, setCurrentWordIdx] = useState(0)
+
+  useEffect(() => {
+    const testimonialInterval = setInterval(() => {
+      setActiveTestimonial((prev) => (prev + 1) % testimonials.length)
+    }, 4500)
+    return () => clearInterval(testimonialInterval)
+  }, [])
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 24)
@@ -388,6 +430,57 @@ export default function Page() {
                 )}
               </code>
             </pre>
+          </div>
+        </div>
+      </section>
+
+      <section className="testimonial-section reveal-section" id="testimoni">
+        <div className="testimonial-header">
+          <p className="section-kicker">What People Say</p>
+          <span className="testimonial-counter">
+            {String(activeTestimonial + 1).padStart(2, '0')} / {String(testimonials.length).padStart(2, '0')}
+          </span>
+        </div>
+        <div className="testimonial-content" key={activeTestimonial}>
+          <blockquote className="testimonial-quote">
+            &ldquo;{testimonials[activeTestimonial].quote}&rdquo;
+          </blockquote>
+          <div className="testimonial-author-row">
+            <div className="testimonial-avatar">
+              {testimonials[activeTestimonial].initial}
+            </div>
+            <div className="testimonial-info">
+              <h4>{testimonials[activeTestimonial].author}</h4>
+              <p>{testimonials[activeTestimonial].role}</p>
+            </div>
+          </div>
+        </div>
+        <div className="testimonial-controls">
+          <div className="testimonial-dots">
+            {testimonials.map((_, idx) => (
+              <button
+                key={idx}
+                onClick={() => setActiveTestimonial(idx)}
+                className={`testimonial-dot ${activeTestimonial === idx ? 'active' : ''}`}
+                aria-label={`Go to slide ${idx + 1}`}
+              />
+            ))}
+          </div>
+          <div className="testimonial-arrows">
+            <button
+              onClick={() => setActiveTestimonial((prev) => (prev - 1 + testimonials.length) % testimonials.length)}
+              className="testimonial-arrow-btn"
+              aria-label="Previous testimonial"
+            >
+              ←
+            </button>
+            <button
+              onClick={() => setActiveTestimonial((prev) => (prev + 1) % testimonials.length)}
+              className="testimonial-arrow-btn"
+              aria-label="Next testimonial"
+            >
+              →
+            </button>
           </div>
         </div>
       </section>
