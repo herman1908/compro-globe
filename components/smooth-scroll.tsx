@@ -7,14 +7,17 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 /**
- * Global smooth scrolling powered by Lenis.
- * Lenis is driven by GSAP's ticker so both libraries stay perfectly in sync,
- * and every Lenis scroll event updates ScrollTrigger.
+ * Smooth scrolling.
+ * Lenis is only used on mouse/trackpad devices — touch devices keep native
+ * scrolling (handled by CSS `scroll-behavior`) so nothing fights the finger
+ * and the page stays perfectly idle between taps.
  */
 export function SmoothScroll({ children }: { children: React.ReactNode }) {
   useEffect(() => {
-    // Keep the native experience for users who prefer reduced motion.
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    // Native scrolling on phones/tablets (and narrow desktop windows).
+    if (window.matchMedia('(pointer: coarse), (max-width: 800px)').matches) return
 
     gsap.registerPlugin(ScrollTrigger)
 
@@ -23,7 +26,6 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
       wheelMultiplier: 1,
-      touchMultiplier: 1.4,
     })
 
     lenis.on('scroll', ScrollTrigger.update)
@@ -32,7 +34,6 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
     gsap.ticker.add(tick)
     gsap.ticker.lagSmoothing(0)
 
-    // Smooth-scroll internal anchor links with an offset for the fixed header.
     const handleAnchorClick = (event: MouseEvent) => {
       const link = (event.target as HTMLElement | null)?.closest<HTMLAnchorElement>('a[href^="#"]')
       if (!link) return

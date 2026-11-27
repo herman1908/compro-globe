@@ -58,39 +58,27 @@ export function ScrollReveal() {
         }
       })
 
-      // Parallax while the hero leaves the viewport.
-      gsap.to('.sphere-stage', {
-        yPercent: 14,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '.hero',
-          start: 'top top',
-          end: 'bottom top',
-          scrub: 1,
-        },
-      })
+      // Scrub-based parallax is desktop only — on touch it adds needless work
+      // and can make the viewport feel like it is drifting.
+      if (!window.matchMedia('(pointer: coarse), (max-width: 800px)').matches) {
+        gsap.to('.sphere-stage', {
+          yPercent: 14,
+          ease: 'none',
+          scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 1 },
+        })
 
-      gsap.to('.sphere-halo', {
-        scale: 1.14,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '.hero',
-          start: 'top top',
-          end: 'bottom top',
-          scrub: 1,
-        },
-      })
+        gsap.to('.sphere-halo', {
+          scale: 1.14,
+          ease: 'none',
+          scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 1 },
+        })
 
-      gsap.to('.grid-overlay', {
-        yPercent: 6,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: document.body,
-          start: 'top top',
-          end: 'bottom bottom',
-          scrub: 1,
-        },
-      })
+        gsap.to('.grid-overlay', {
+          yPercent: 6,
+          ease: 'none',
+          scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: 1 },
+        })
+      }
     })
 
     const refresh = () => ScrollTrigger.refresh()

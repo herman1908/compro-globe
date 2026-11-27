@@ -43,6 +43,7 @@ const testimonials = [
 ]
 
 const ease: [number, number, number, number] = [0.16, 1, 0.3, 1]
+const longestHeroWord = heroWords.reduce((a, b) => (a.length >= b.length ? a : b))
 
 const heroContainer = {
   hidden: {},
@@ -65,10 +66,16 @@ export default function Page() {
   const scrollCueOpacity = useTransform(scrollY, [0, 240], [1, 0])
 
   useEffect(() => {
-    const testimonialInterval = setInterval(() => {
-      setActiveTestimonial((prev) => (prev + 1) % testimonials.length)
+    // On touch screens the carousel is manual: auto-rotating text changes the
+    // section height and can make the browser "scroll anchor" the page.
+    if (window.matchMedia('(pointer: coarse), (max-width: 800px)').matches) return
+
+    const advance = () => setActiveTestimonial((prev) => (prev + 1) % testimonials.length)
+    const interval = setInterval(() => {
+      if (!document.hidden) advance()
     }, 4500)
-    return () => clearInterval(testimonialInterval)
+
+    return () => clearInterval(interval)
   }, [])
 
   useEffect(() => {
@@ -107,18 +114,21 @@ export default function Page() {
           <motion.p className="eyebrow" variants={heroItem}><span /> Solusi digital untuk bisnis modern</motion.p>
           <motion.h1 variants={heroItem}>
             Merajut ide.<br />Capai{' '}
-            <AnimatePresence mode="wait">
-              <motion.span
-                key={currentWordIdx}
-                className="hero-rotating-word"
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -16 }}
-                transition={{ duration: 0.45, ease }}
-              >
-                <em>{heroWords[currentWordIdx]}</em>
-              </motion.span>
-            </AnimatePresence>
+            <span className="hero-word-slot">
+              <span className="hero-word-sizer" aria-hidden="true">{longestHeroWord}</span>
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={currentWordIdx}
+                  className="hero-rotating-word"
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -16 }}
+                  transition={{ duration: 0.45, ease }}
+                >
+                  <em>{heroWords[currentWordIdx]}</em>
+                </motion.span>
+              </AnimatePresence>
+            </span>
           </motion.h1>
           <motion.p className="hero-description" variants={heroItem}>Berhenti berkutat dengan konfigurasi, mulailah berinovasi.
             Bangun, luncurkan, dan kembangkan website serta aplikasi terbaik dengan aman.</motion.p>
