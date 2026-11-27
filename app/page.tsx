@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { AnimatePresence, motion, useScroll, useSpring, useTransform } from 'motion/react'
 import { MatrixSphere } from '@/components/matrix-sphere'
 import { Home, Layers, Cpu, Briefcase, MessageCircle } from 'lucide-react'
 
@@ -27,25 +28,41 @@ const testimonials = [
     initial: "B"
   },
 
-  //  {
-  //   quote: "RoboKomputer transformed our deployment pipeline. What used to take hours now happens in seconds.",
-  //   author: "Sarah Chen",
-  //   role: "CTO, Mercure Labs",
-  //   initial: "S"
-  // },
-  // {
-  //   quote: "The automated workflows and instant deployment capabilities saved our engineering team countless hours of configuration headaches.",
-  //   author: "Marcus Vance",
-  //   role: "VP of Engineering, TMM Board Co.",
-  //   initial: "M"
-  // }
+   {
+    quote: "Website-nya luar biasa, Pa! Sangat memudahkan calon pembeli untuk melihat berbagai produk melalui etalase online. Tampilan layout-nya juga bagus, menarik, dan nyaman dilihat. Jadi pembeli bisa lebih mudah mengenal produk sebelum memesan..Bravo, Pa! Terima kasih sudah menghadirkan kemudahan dan pengalaman belanja yang menyenangkan. Sukses selalu! 👏👍.",
+    author: "ADE SHOLAHUDDIN",
+    role: "OWNER, Aldebaran 3D Printing",
+    initial: "AS"
+  },
+  {
+    quote: "Puas banget sama hasil websitenya, Tampilannya clean, rapi, dan modern. Buat jualan gamis dan baju muslim pria dewasa sampai anak-anak, semuanya jadi kelihatan lebih menarik dan profesional. Motion-nya juga smooth, transisinya halus, jadi nyaman banget pas dibuka dan dijelajahi. ada beberapa tambahan yang saya mau juga bisa langsung di gas. Overall hasilnya sesuai ekspektasi, simpel tapi tetap kelihatan premium. Thanks you.",
+    author: "AJI SHALAHUDDIN",
+    role: "Founder, Moccata Studio.",
+    initial: "AS"
+  }
 ]
+
+const ease: [number, number, number, number] = [0.16, 1, 0.3, 1]
+
+const heroContainer = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.09, delayChildren: 0.1 } },
+}
+
+const heroItem = {
+  hidden: { opacity: 0, y: 24 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.7, ease } },
+}
 
 export default function Page() {
   const [activeDevTab, setActiveDevTab] = useState(0)
   const [activeTestimonial, setActiveTestimonial] = useState(0)
   const [isScrolled, setIsScrolled] = useState(false)
   const [currentWordIdx, setCurrentWordIdx] = useState(0)
+
+  const { scrollY, scrollYProgress } = useScroll()
+  const progressScaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 })
+  const scrollCueOpacity = useTransform(scrollY, [0, 240], [1, 0])
 
   useEffect(() => {
     const testimonialInterval = setInterval(() => {
@@ -69,26 +86,10 @@ export default function Page() {
     return () => clearInterval(interval)
   }, [])
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('revealed')
-          }
-        })
-      },
-      { threshold: 0.1 }
-    )
-
-    const sections = document.querySelectorAll('.reveal-section')
-    sections.forEach((sec) => observer.observe(sec))
-
-    return () => observer.disconnect()
-  }, [])
-
   return (
     <main className="landing-page pb-20 md:pb-0">
+      {/* Reading progress — Motion */}
+      <motion.div className="scroll-progress" style={{ scaleX: progressScaleX }} aria-hidden="true" />
       <div className="grid-overlay" aria-hidden="true" />
       <header className={`site-header ${isScrolled ? 'is-scrolled' : ''}`}>
         <a className="brand-mark" href="#beranda" aria-label="RoboKomputer beranda">
@@ -102,17 +103,35 @@ export default function Page() {
       </header>
 
       <section className="hero" id="beranda">
-        <div className="hero-copy">
-          <p className="eyebrow"><span /> Solusi digital untuk bisnis modern</p>
-          <h1>Merajut ide.<br />Capai <span className="hero-rotating-word" key={currentWordIdx}><em>{heroWords[currentWordIdx]}</em></span></h1>
-          <p className="hero-description">Berhenti berkutat dengan konfigurasi, mulailah berinovasi. 
-            Bangun, luncurkan, dan kembangkan website serta aplikasi terbaik dengan aman.</p>
-          <div className="hero-actions">
+        <motion.div className="hero-copy" variants={heroContainer} initial="hidden" animate="show">
+          <motion.p className="eyebrow" variants={heroItem}><span /> Solusi digital untuk bisnis modern</motion.p>
+          <motion.h1 variants={heroItem}>
+            Merajut ide.<br />Capai{' '}
+            <AnimatePresence mode="wait">
+              <motion.span
+                key={currentWordIdx}
+                className="hero-rotating-word"
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -16 }}
+                transition={{ duration: 0.45, ease }}
+              >
+                <em>{heroWords[currentWordIdx]}</em>
+              </motion.span>
+            </AnimatePresence>
+          </motion.h1>
+          <motion.p className="hero-description" variants={heroItem}>Berhenti berkutat dengan konfigurasi, mulailah berinovasi.
+            Bangun, luncurkan, dan kembangkan website serta aplikasi terbaik dengan aman.</motion.p>
+          <motion.div className="hero-actions" variants={heroItem}>
             <a className="primary-button" href="https://wa.me/6285216758721" target="_blank" rel="noreferrer">Mulai konsultasi <span>↗</span></a>
             <a className="text-button" href="#layanan">Lihat layanan <span>↓</span></a>
-          </div>
-          <div className="proof-row"><span><b>10+</b> tahun pengalaman</span><span><b>50+</b> proyek selesai</span><span><b>100%</b> fokus solusi</span></div>
-        </div>
+          </motion.div>
+          <motion.div className="proof-row" variants={heroItem}><span><b>10+</b> tahun pengalaman</span><span><b>50+</b> proyek selesai</span><span><b>100%</b> fokus solusi</span></motion.div>
+          <motion.div className="scroll-cue" style={{ opacity: scrollCueOpacity }} aria-hidden="true">
+            <span>Scroll to explore</span>
+            <motion.b animate={{ y: [0, 7, 0] }} transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}>↓</motion.b>
+          </motion.div>
+        </motion.div>
         <div className="sphere-stage" aria-hidden="true">
           <div className="sphere-halo" />
           <MatrixSphere />
@@ -441,20 +460,29 @@ export default function Page() {
             {String(activeTestimonial + 1).padStart(2, '0')} / {String(testimonials.length).padStart(2, '0')}
           </span>
         </div>
-        <div className="testimonial-content" key={activeTestimonial}>
-          <blockquote className="testimonial-quote">
-            &ldquo;{testimonials[activeTestimonial].quote}&rdquo;
-          </blockquote>
-          <div className="testimonial-author-row">
-            <div className="testimonial-avatar">
-              {testimonials[activeTestimonial].initial}
+        <AnimatePresence mode="wait">
+          <motion.div
+            className="testimonial-content"
+            key={activeTestimonial}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.45, ease }}
+          >
+            <blockquote className="testimonial-quote">
+              &ldquo;{testimonials[activeTestimonial].quote}&rdquo;
+            </blockquote>
+            <div className="testimonial-author-row">
+              <div className="testimonial-avatar">
+                {testimonials[activeTestimonial].initial}
+              </div>
+              <div className="testimonial-info">
+                <h4>{testimonials[activeTestimonial].author}</h4>
+                <p>{testimonials[activeTestimonial].role}</p>
+              </div>
             </div>
-            <div className="testimonial-info">
-              <h4>{testimonials[activeTestimonial].author}</h4>
-              <p>{testimonials[activeTestimonial].role}</p>
-            </div>
-          </div>
-        </div>
+          </motion.div>
+        </AnimatePresence>
         <div className="testimonial-controls">
           <div className="testimonial-dots">
             {testimonials.map((_, idx) => (

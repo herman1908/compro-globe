@@ -1,5 +1,8 @@
 // import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
+import { SmoothScroll } from '@/components/smooth-scroll'
+import { ScrollReveal } from '@/components/scroll-reveal'
+import 'lenis/dist/lenis.css'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -49,7 +52,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="antialiased">
-        {children}
+        <SmoothScroll>
+          <ScrollReveal />
+          {children}
+        </SmoothScroll>
         {/* {process.env.NODE_ENV === 'production' && <Analytics />} */}
       </body>
     </html>
