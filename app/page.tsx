@@ -44,6 +44,7 @@ const testimonials = [
 
 const ease: [number, number, number, number] = [0.16, 1, 0.3, 1]
 const longestHeroWord = heroWords.reduce((a, b) => (a.length >= b.length ? a : b))
+const longestTestimonial = testimonials.reduce((a, b) => (a.quote.length >= b.quote.length ? a : b))
 
 const heroContainer = {
   hidden: {},
@@ -66,10 +67,6 @@ export default function Page() {
   const scrollCueOpacity = useTransform(scrollY, [0, 240], [1, 0])
 
   useEffect(() => {
-    // On touch screens the carousel is manual: auto-rotating text changes the
-    // section height and can make the browser "scroll anchor" the page.
-    if (window.matchMedia('(pointer: coarse), (max-width: 800px)').matches) return
-
     const advance = () => setActiveTestimonial((prev) => (prev + 1) % testimonials.length)
     const interval = setInterval(() => {
       if (!document.hidden) advance()
@@ -470,29 +467,45 @@ export default function Page() {
             {String(activeTestimonial + 1).padStart(2, '0')} / {String(testimonials.length).padStart(2, '0')}
           </span>
         </div>
-        <AnimatePresence mode="wait">
-          <motion.div
-            className="testimonial-content"
-            key={activeTestimonial}
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.45, ease }}
-          >
+        <div className="testimonial-stage">
+          {/* Invisible sizer keeps the box at the tallest quote so rotating
+              between short and long testimonials never shifts the page. */}
+          <div className="testimonial-sizer" aria-hidden="true">
             <blockquote className="testimonial-quote">
-              &ldquo;{testimonials[activeTestimonial].quote}&rdquo;
+              &ldquo;{longestTestimonial.quote}&rdquo;
             </blockquote>
             <div className="testimonial-author-row">
-              <div className="testimonial-avatar">
-                {testimonials[activeTestimonial].initial}
-              </div>
+              <div className="testimonial-avatar">{longestTestimonial.initial}</div>
               <div className="testimonial-info">
-                <h4>{testimonials[activeTestimonial].author}</h4>
-                <p>{testimonials[activeTestimonial].role}</p>
+                <h4>{longestTestimonial.author}</h4>
+                <p>{longestTestimonial.role}</p>
               </div>
             </div>
-          </motion.div>
-        </AnimatePresence>
+          </div>
+          <AnimatePresence mode="wait">
+            <motion.div
+              className="testimonial-content"
+              key={activeTestimonial}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.45, ease }}
+            >
+              <blockquote className="testimonial-quote">
+                &ldquo;{testimonials[activeTestimonial].quote}&rdquo;
+              </blockquote>
+              <div className="testimonial-author-row">
+                <div className="testimonial-avatar">
+                  {testimonials[activeTestimonial].initial}
+                </div>
+                <div className="testimonial-info">
+                  <h4>{testimonials[activeTestimonial].author}</h4>
+                  <p>{testimonials[activeTestimonial].role}</p>
+                </div>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
         <div className="testimonial-controls">
           <div className="testimonial-dots">
             {testimonials.map((_, idx) => (
