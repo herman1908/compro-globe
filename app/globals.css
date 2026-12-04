@@ -657,3 +657,308 @@ h1, h2 { font-weight: 600; }
   .testimonial-quote { font-size: 17px; line-height: 1.6; max-width: none; }
   .testimonial-controls { flex-direction: column; gap: 20px; align-items: flex-start; }
 }
+
+/* ===== n8n Chat Widget — tema RoboKomputer (sama seperti project compro) ===== */
+:root {
+  --chat--color--primary: #e36e22;
+  --chat--color-primary: #e36e22;
+  --chat--color--primary-shade-50: #cf5f16;
+  --chat--color-primary-shade-50: #cf5f16;
+  --chat--color--primary--shade-100: #b64f12;
+  --chat--color--secondary: #111111;
+  --chat--color--border-radius: 12px;
+  --chat--border-radius: 12px;
+  --chat--toggle--size: 56px;
+  --chat--toggle--border-radius: 50%;
+  --chat--toggle--background: #111111;
+  --chat--toggle--color: #e36e22;
+  --chat--window--width: 380px;
+  --chat--window--height: 560px;
+  --chat--window--bottom: 22px;
+  --chat--window--right: 22px;
+}
+
+/* Toggle widget: ikon goggle red + dot status */
+.chat-window-toggle {
+  position: relative !important;
+  border: 1px solid rgba(17, 17, 17, 0.1) !important;
+  box-shadow: 0 10px 30px rgba(17, 17, 17, 0.18) !important;
+  transition: transform 0.25s ease !important;
+}
+.chat-window-toggle > svg { display: none !important; }
+.chat-window-toggle:hover { transform: scale(1.08) !important; }
+.chat-window-toggle .rk-headset-img {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+  animation: rkRobotNudge 3s ease-in-out infinite;
+  transform-origin: 50% 80%;
+}
+.chat-window-toggle::after {
+  content: '';
+  position: absolute;
+  right: -1px;
+  bottom: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #00c853;
+  border: 2px solid #fff;
+  animation: rkChatOnlinePulse 1.8s ease-out infinite;
+}
+@keyframes rkRobotNudge {
+  0%, 88%, 100% { transform: rotate(0deg); }
+  90% { transform: rotate(-12deg); }
+  92% { transform: rotate(10deg); }
+  94% { transform: rotate(-6deg); }
+  96% { transform: rotate(4deg); }
+  98% { transform: rotate(0deg); }
+}
+@keyframes rkChatOnlinePulse {
+  0% { box-shadow: 0 0 0 0 rgba(0, 200, 83, 0.7); }
+  70% { box-shadow: 0 0 0 8px rgba(0, 200, 83, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 200, 83, 0); }
+}
+
+/* Jendela chat */
+.chat-window {
+  background: #fff !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 18px 50px rgba(17, 17, 17, 0.16), 0 2px 8px rgba(17, 17, 17, 0.06) !important;
+  overflow: hidden !important;
+  font-family: 'Inter', sans-serif !important;
+}
+.chat-header {
+  background: #111 !important;
+  border-bottom: none !important;
+  padding: 16px 18px !important;
+}
+.chat-header .chat-heading h1 {
+  color: #fff !important;
+  font-family: 'Poppins', sans-serif !important;
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.03em !important;
+}
+.chat-header p { color: #aaa !important; font-size: 12px !important; }
+.chat-close-button {
+  color: #fff !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  border-radius: 8px !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+.chat-close-button:hover { background: #e36e22 !important; }
+.chat-body, .chat-messages-list { background: #fafaf8 !important; }
+.chat-message { border-radius: 12px !important; font-size: 13px !important; font-weight: 400 !important; }
+.chat-message-from-bot { background: #fff !important; color: #111 !important; border: 1px solid var(--line) !important; }
+.chat-message-from-user { background: #e36e22 !important; color: #fff !important; }
+.chat-footer { background: #fff !important; border-top: 1px solid var(--line) !important; }
+.chat-input {
+  background: #fff !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+.chat-input textarea { color: #111 !important; font-family: 'Inter', sans-serif !important; font-size: 13px !important; }
+.chat-input textarea::placeholder { color: #9a9a9a !important; }
+.chat-input-send-button { background: #111 !important; color: #fff !important; border-radius: 8px !important; }
+.chat-input-send-button:disabled { background: #e8e8e4 !important; color: #999 !important; }
+.chat-message.chat-error-friendly { background: #fff4e9 !important; border-color: #e36e22 !important; }
+.chat-message.chat-error-friendly a { color: #b64f12 !important; text-decoration: underline; }
+
+/* Prompt cepat di atas kolom input */
+.chat-quick-replies {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 8px 10px 4px;
+  scrollbar-width: thin;
+}
+.chat-quick-replies .qr-label {
+  flex: 0 0 auto;
+  font: 500 10px 'DM Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #999;
+}
+.chat-quick-replies .qr-chip {
+  flex: 0 0 auto;
+  background: #fff7f1;
+  color: #111;
+  border: 1px solid #f2c9ac;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.chat-quick-replies .qr-chip:hover { background: #e36e22; color: #fff; border-color: #e36e22; }
+
+/* Status hint (online / offline) */
+.rk-chat-hint {
+  position: fixed;
+  right: 90px;
+  bottom: 32px;
+  max-width: 270px;
+  padding: 10px 34px 10px 14px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(17, 17, 17, 0.12);
+  font-size: 13px;
+  line-height: 1.45;
+  color: #111;
+  z-index: 95;
+  cursor: pointer;
+  animation: rkHintPop 0.3s ease;
+}
+.rk-chat-hint strong { color: #e36e22; }
+.rk-chat-hint button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #999;
+  cursor: pointer;
+}
+.rk-chat-hint button:hover { background: #f1f1ee; color: #111; }
+.rk-chat-status-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #e36e22;
+  box-shadow: 0 0 0 3px rgba(227, 110, 34, 0.16);
+}
+.rk-chat-status-dot-online { background: #00c853; box-shadow: 0 0 0 3px rgba(0, 200, 83, 0.16); }
+@keyframes rkHintPop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Toggle & panel saat server n8n tidak bisa dihubungi */
+body.chat-force-offline .chat-window-toggle,
+body.chat-force-offline .chat-window { display: none !important; }
+.rk-chat-offline-toggle {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 1px solid rgba(17, 17, 17, 0.1);
+  border-radius: 50%;
+  background: #e36e22;
+  box-shadow: 0 10px 30px rgba(17, 17, 17, 0.18);
+  cursor: pointer;
+  transition: transform 0.25s ease;
+}
+.rk-chat-offline-toggle:hover { transform: scale(1.08); }
+.rk-chat-offline-toggle .rk-headset-img {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 50%;
+  animation: rkRobotNudge 3s ease-in-out infinite;
+  transform-origin: 50% 80%;
+}
+.rk-chat-offline-toggle::after {
+  content: '';
+  position: absolute;
+  right: -1px;
+  bottom: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #e36e22;
+  border: 2px solid #fff;
+  animation: rkChatOfflinePulse 1.8s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes rkChatOfflinePulse {
+  0% { box-shadow: 0 0 0 0 rgba(227, 110, 34, 0.75); }
+  70% { box-shadow: 0 0 0 8px rgba(227, 110, 34, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(227, 110, 34, 0); }
+}
+.rk-chat-offline-panel {
+  position: fixed;
+  right: 22px;
+  bottom: 168px;
+  z-index: 96;
+  width: min(320px, calc(100vw - 32px));
+  padding: 18px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(17, 17, 17, 0.16);
+  animation: rkHintPop 0.3s ease;
+}
+.rk-chat-offline-panel .cop-header {
+  font: 600 16px 'Poppins', sans-serif;
+  letter-spacing: -0.02em;
+  margin-bottom: 8px;
+}
+.rk-chat-offline-panel .cop-body p { margin: 0 0 14px; color: #666; font-size: 13px; line-height: 1.55; }
+.rk-chat-offline-panel .cop-body p strong { color: #e36e22; }
+.rk-chat-offline-panel .cop-wa,
+.rk-chat-offline-panel .cop-retry {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 999px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.rk-chat-offline-panel .cop-wa { background: #25d366; color: #fff; }
+.rk-chat-offline-panel .cop-wa:hover { background: #20ba5a; transform: translateY(-1px); }
+.rk-chat-offline-panel .cop-retry {
+  margin-top: 8px;
+  background: transparent;
+  color: #111;
+  border: 1px solid var(--line);
+}
+.rk-chat-offline-panel .cop-retry:hover { background: #f7f7f4; }
+
+@media (max-width: 800px) {
+  :root {
+    --chat--toggle--size: 52px;
+    --chat--window--right: 12px;
+    --chat--window--bottom: 76px;
+    --chat--window--width: min(360px, calc(100vw - 24px));
+    --chat--window--height: min(560px, calc(100vh - 180px));
+  }
+  .rk-chat-offline-toggle { right: 16px; bottom: 76px; width: 52px; height: 52px; }
+  .rk-chat-hint { right: 88px; bottom: 86px; max-width: min(260px, calc(100vw - 110px)); }
+  .rk-chat-offline-panel { right: 16px; bottom: 216px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-window-toggle .rk-headset-img,
+  .rk-chat-offline-toggle .rk-headset-img,
+  .chat-window-toggle::after,
+  .rk-chat-offline-toggle::after { animation: none; }
+}

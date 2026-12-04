@@ -2,6 +2,7 @@
 import type { Metadata, Viewport } from 'next'
 import { SmoothScroll } from '@/components/smooth-scroll'
 import { ScrollReveal } from '@/components/scroll-reveal'
+import { Chatbot } from '@/components/chatbot'
 import 'lenis/dist/lenis.css'
 import './globals.css'
 
@@ -51,11 +52,16 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@n8n/chat/dist/style.css" />
+      </head>
       <body className="antialiased">
         <SmoothScroll>
           <ScrollReveal />
           {children}
         </SmoothScroll>
+        <Chatbot />
         {/* {process.env.NODE_ENV === 'production' && <Analytics />} */}
       </body>
     </html>
