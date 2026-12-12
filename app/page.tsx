@@ -604,13 +604,13 @@ export default function Page() {
             <span className="portfolio-tag">Client Implementation</span>
             <h3>Enterprise Dashboard</h3>
             <p>Dashboard analitik realtime dan manajemen inventaris untuk operasional bisnis skala menengah hingga besar.</p>
-            <a className="portfolio-link" href="https://robo.work.gd/" target="_blank" rel="noreferrer">Lihat detail <span>↗</span></a>
+            <a className="portfolio-link" href="https://robo.work.gd/#3dashboard" target="_blank" rel="noreferrer">Lihat detail <span>↗</span></a>
           </article>
           <article className="portfolio-card">
             <span className="portfolio-tag">Blueprint / Prototype</span>
             <h3>AI Automation Core</h3>
             <p>Konsep sistem otomasi berbasis kecerdasan buatan untuk efisiensi alur kerja otomatis dan pengambilan keputusan, seperti agen Chatbot dan workflow n8n.</p>
-            <a className="portfolio-link" href="https://robo.work.gd/" target="_blank" rel="noreferrer">Eksplor blueprint <span>↗</span></a>
+            <a className="portfolio-link" href="https://robo.work.gd/#5landingpage" target="_blank" rel="noreferrer">Eksplor blueprint <span>↗</span></a>
           </article>
         </div>
       </section>
