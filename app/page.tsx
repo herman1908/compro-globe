@@ -1,8 +1,9 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useScroll, useSpring, useTransform } from 'motion/react'
 import { MatrixSphere } from '@/components/matrix-sphere'
+import { DitherBurst } from '@/components/dither-burst'
 import { Home, Layers, Cpu, Briefcase, MessageCircle } from 'lucide-react'
 
 const navItems = ['Beranda', 'Layanan', 'Proses', 'Portfolio', 'Developers', 'Testimoni', 'Kontak']
@@ -44,7 +45,6 @@ const testimonials = [
 
 const ease: [number, number, number, number] = [0.16, 1, 0.3, 1]
 const longestHeroWord = heroWords.reduce((a, b) => (a.length >= b.length ? a : b))
-const longestTestimonial = testimonials.reduce((a, b) => (a.quote.length >= b.quote.length ? a : b))
 
 const heroContainer = {
   hidden: {},
@@ -61,6 +61,30 @@ export default function Page() {
   const [activeTestimonial, setActiveTestimonial] = useState(0)
   const [isScrolled, setIsScrolled] = useState(false)
   const [currentWordIdx, setCurrentWordIdx] = useState(0)
+  const testimonialSizerRef = useRef<HTMLDivElement | null>(null)
+  const [testimonialHeight, setTestimonialHeight] = useState<number | undefined>(undefined)
+
+  useLayoutEffect(() => {
+    const sizer = testimonialSizerRef.current
+    if (!sizer) return
+
+    let alive = true
+    const measure = () => {
+      if (alive) setTestimonialHeight(sizer.getBoundingClientRect().height)
+    }
+
+    measure()
+    document.fonts?.ready.then(measure)
+    const observer = new ResizeObserver(measure)
+    observer.observe(sizer)
+    window.addEventListener('resize', measure)
+
+    return () => {
+      alive = false
+      observer.disconnect()
+      window.removeEventListener('resize', measure)
+    }
+  }, [])
 
   const { scrollY, scrollYProgress } = useScroll()
   const progressScaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 })
@@ -69,8 +93,10 @@ export default function Page() {
   useEffect(() => {
     const advance = () => setActiveTestimonial((prev) => (prev + 1) % testimonials.length)
     const interval = setInterval(() => {
-      if (!document.hidden) advance()
-    }, 4500)
+      const section = document.querySelector('#testimoni')
+      const busy = section?.matches(':hover, :focus-within')
+      if (!document.hidden && !busy) advance()
+    }, 7000)
 
     return () => clearInterval(interval)
   }, [])
@@ -202,7 +228,7 @@ export default function Page() {
             <span>02</span>
             <div>
               <h3>AI-Native Workflows</h3>
-              <p>Penggunaan AI lebih di tekankan pada Workflow. Untuk membangun alur kerja cerdas dengan otomasi dan teknologi AI yang membantu tim bekerja lebih efisien dan tepat sasaran. Karena penggunaan AI secara masif pada Source code dan Logic serta Algoritma Pemrograman akan membuat Crash dan Isu security warnings dan vulnerabilities yang tak kunjung reda.</p>
+              <p>AI difokuskan pada workflow: membangun alur kerja cerdas dengan otomasi dan teknologi AI agar tim bekerja lebih efisien dan tepat sasaran, tanpa memicu crash maupun celah keamanan pada kode.</p>
             </div>
             <div className="card-visual ai-visual" aria-hidden="true">
               <svg viewBox="0 0 200 160" className="w-full h-full">
@@ -464,32 +490,39 @@ export default function Page() {
         <div className="testimonial-header">
           <p className="section-kicker">What People Say</p>
           <span className="testimonial-counter">
-            {String(activeTestimonial + 1).padStart(2, '0')} / {String(testimonials.length).padStart(2, '0')}
+            <b>{String(activeTestimonial + 1).padStart(2, '0')}</b>
+            <span>/</span>
+            {String(testimonials.length).padStart(2, '0')}
           </span>
         </div>
-        <div className="testimonial-stage">
-          {/* Invisible sizer keeps the box at the tallest quote so rotating
-              between short and long testimonials never shifts the page. */}
-          <div className="testimonial-sizer" aria-hidden="true">
+        <div
+          className="testimonial-stage"
+          aria-live="polite"
+          style={testimonialHeight ? { height: testimonialHeight } : undefined}
+        >
+          <DitherBurst trigger={activeTestimonial} />
+          {/* Invisible copy of the active quote sizes the stage, so the section
+              grows and shrinks smoothly instead of reserving the longest quote. */}
+          <div className="testimonial-sizer" ref={testimonialSizerRef} aria-hidden="true">
             <blockquote className="testimonial-quote">
-              &ldquo;{longestTestimonial.quote}&rdquo;
+              &ldquo;{testimonials[activeTestimonial].quote}&rdquo;
             </blockquote>
             <div className="testimonial-author-row">
-              <div className="testimonial-avatar">{longestTestimonial.initial}</div>
+              <div className="testimonial-avatar">{testimonials[activeTestimonial].initial}</div>
               <div className="testimonial-info">
-                <h4>{longestTestimonial.author}</h4>
-                <p>{longestTestimonial.role}</p>
+                <h4>{testimonials[activeTestimonial].author}</h4>
+                <p>{testimonials[activeTestimonial].role}</p>
               </div>
             </div>
           </div>
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="wait" initial={false}>
             <motion.div
               className="testimonial-content"
               key={activeTestimonial}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.45, ease }}
+              initial={{ opacity: 0, y: 14, filter: 'blur(7px)' }}
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              exit={{ opacity: 0, y: -10, filter: 'blur(7px)', transition: { duration: 0.3, ease } }}
+              transition={{ duration: 0.5, ease }}
             >
               <blockquote className="testimonial-quote">
                 &ldquo;{testimonials[activeTestimonial].quote}&rdquo;
